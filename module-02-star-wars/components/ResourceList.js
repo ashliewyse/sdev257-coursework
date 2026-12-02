@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -43,19 +43,27 @@ function readPage(data) {
   };
 }
 
-export default function ResourceList({ resource }) {
+export default function ResourceList({ resource, offline = false }) {
   const [items, setItems] = useState([]);
   const [nextUrl, setNextUrl] = useState(null);
   const [total, setTotal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedItem, setSelectedItem] = useState(null);
+  const completedRequest = useRef(null);
   const [request, setRequest] = useState({
     url: `${BASE_URL}${resource}`,
     append: false,
   });
 
   useEffect(() => {
+    if (offline) {
+      setLoading(false);
+      setError('');
+      return;
+    }
+    // Reconnect retries interrupted/failed work, without refetching a finished page.
+    if (completedRequest.current === request) return;
     let active = true;
     let timedOut = false;
     const controller = new AbortController();
@@ -80,6 +88,7 @@ export default function ResourceList({ resource }) {
         });
         setNextUrl(page.next);
         setTotal(page.total);
+        completedRequest.current = request;
       } catch {
         if (active) {
           setError(timedOut
@@ -99,14 +108,14 @@ export default function ResourceList({ resource }) {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [request]);
+  }, [request, offline]);
 
   function retry() {
-    setRequest((current) => ({ ...current }));
+    if (!offline) setRequest((current) => ({ ...current }));
   }
 
   function loadMore() {
-    if (!loading && nextUrl) setRequest({ url: nextUrl, append: true });
+    if (!offline && !loading && nextUrl) setRequest({ url: nextUrl, append: true });
   }
 
   function showItem(item) {
@@ -122,7 +131,9 @@ export default function ResourceList({ resource }) {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag">
         <Text style={styles.summary} accessibilityLiveRegion="polite">
-          {loading && items.length === 0
+          {offline
+            ? items.length > 0 ? `${items.length} items available offline` : 'Waiting for internet to load this list.'
+            : loading && items.length === 0
             ? 'Loading from SWAPI...'
             : total === null ? 'Live data from SWAPI' : `${items.length} of ${total} loaded`}
         </Text>
@@ -130,13 +141,13 @@ export default function ResourceList({ resource }) {
         {items.map((item) => (
           <SwipeableResourceRow key={item.id} item={item} onSelect={showItem} />
         ))}
-      {items.length === 0 && !loading && !error ? (
+      {items.length === 0 && !offline && !loading && !error ? (
         <Text style={styles.message}>No items were returned.</Text>
       ) : null}
         <View style={styles.footer}>
-          {loading && <ActivityIndicator color={colors.accent} accessibilityLabel="Loading list" />}
-          {!!error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
-          {!loading && (error || nextUrl) ? (
+          {!offline && loading && <ActivityIndicator color={colors.accent} accessibilityLabel="Loading list" />}
+          {!offline && !!error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
+          {!offline && !loading && (error || nextUrl) ? (
             <TouchableOpacity
               style={styles.button}
               accessibilityRole="button"
@@ -145,7 +156,7 @@ export default function ResourceList({ resource }) {
               <Text style={styles.buttonText}>{error ? 'Retry' : 'Load more'}</Text>
             </TouchableOpacity>
           ) : null}
-          {!loading && !error && !nextUrl && items.length > 0 && (
+          {!offline && !loading && !error && !nextUrl && items.length > 0 && (
             <Text style={styles.message}>All items loaded</Text>
           )}
         </View>

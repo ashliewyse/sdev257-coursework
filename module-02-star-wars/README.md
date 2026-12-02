@@ -1,4 +1,4 @@
-# Star Wars App - Module 05 Image
+# Star Wars App - Module 06 Going Offline
 
 Ashlie Wyse - SDEV257
 
@@ -7,7 +7,29 @@ This updates the existing Star Wars app with scrollable lists and swipe-to-modal
 ## Open the app
 
 - Expo Snack: https://snack.expo.dev/@justmeashlie/sdev257-star-wars---ashlie-wyse
-- GitHub: https://github.com/ashliewyse/sdev257-coursework/tree/main/module-02-star-wars
+- GitHub: https://github.com/ashliewyse/sdev257-coursework/tree/module-06-going-offline/module-02-star-wars
+
+## Module 06 Assignment 1: Going Offline
+
+ConnectionProvider shares NetInfo status across Planets, Films, and Spaceships. The app checks whether a network link is present (isConnected) and whether the internet is accessible (isInternetReachable). A false value for either shows an accessible warning. Unknown status is not falsely labeled offline; ordinary API errors retain their own Retry message.
+
+A disconnected device shows **You're offline**. A connected network without reachable internet shows **No internet access**. Both explain how to reconnect and offer **Check connection**. Connection changes are monitored, and returning from device settings refreshes the status.
+
+Lists pause new requests and abort pending requests when offline. Already-loaded rows and their detail dialogs remain usable for the current app session. Reconnecting automatically retries interrupted or failed pages without discarding earlier pages. Finished pages are not needlessly fetched again. Unopened screens defer their header image until connectivity returns.
+
+This preserves data in memory, not permanent storage. Closing/reloading the app clears loaded lists. Expo Snack itself needs internet to download and launch the app.
+
+Dependency: @react-native-community/netinfo **11.4.1**, bundled with Expo SDK 54. Other package versions remain unchanged.
+
+### Try it
+
+1. Load the app online and open a row's details.
+2. Once the app is running, disconnect the test device from both Wi-Fi and mobile data, or set the Web preview to Offline in browser developer tools.
+3. Confirm the warning appears, loaded rows remain available, and Load more is paused. An unopened screen should wait for internet instead of showing an empty result.
+4. Reconnect. The warning disappears and interrupted/initial requests resume. Load more should still append pages.
+5. On a phone, return from network settings to exercise the foreground refresh.
+
+See verification/RESULTS.md for verification evidence and limitations.
 
 ## Module 05 Assignment 3: Lazy-loaded image
 
@@ -79,11 +101,15 @@ This assignment uses the Swipeable export from the existing Gesture Handler 2.28
 
 To run automated checks locally, open the verification folder, run npm ci, then npm test.
 
-All 34 tests pass: ten API/pagination tests, nine existing search tests, seven swipe-selection/modal tests, four animation lifecycle/accessibility tests, and four lazy-image loading/retry tests. These cover each resource type, film metadata, appended-row selection, Close/native Back callbacks, repeated selection, long Unicode text, and the accessible tap alternative. The renderer emits a deprecation notice. Tests use controlled network responses and native rendering adapters; they do not simulate the native gesture engine.
+All 46 tests pass: six connection tests, five offline-list tests, ten API/pagination tests, nine search tests, seven swipe/modal tests, four animation tests, and five image tests. React Test Renderer emits a known deprecation notice. Tests use controlled network responses and native rendering adapters; they do not simulate native networking or the gesture engine.
 
 Physical-device testing has not been performed. See the included verification record for the live preview checks.
 
 ## References
+
+- Module 06 Going Offline: https://ivylearn.ivytech.edu/courses/1412233/assignments/24945674
+- NetInfo: https://github.com/react-native-netinfo/react-native-netinfo
+- SDK 54 package versions: https://github.com/expo/expo/blob/sdk-54/packages/expo/bundledNativeModules.json
 
 - Module 05 Image assignment: https://ivylearn.ivytech.edu/courses/1412233/assignments/24945668
 - React Native Image: https://reactnative.dev/docs/0.81/image

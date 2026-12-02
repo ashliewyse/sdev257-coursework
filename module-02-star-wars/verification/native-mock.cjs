@@ -3,6 +3,13 @@ for (const name of ['View','Text','TouchableOpacity','ActivityIndicator','TextIn
 exports.Keyboard = { dismiss() {} };
 exports.StyleSheet = { create: styles => styles };
 exports.Platform = { OS: 'ios' };
+const appState = exports.__appState = { listeners: new Set(),
+  emit(value) { for (const listener of this.listeners) listener(value); } };
+exports.AppState = { addEventListener(name, listener) {
+  if (name !== 'change') throw new Error('Unexpected AppState event');
+  appState.listeners.add(listener);
+  return { remove() { appState.listeners.delete(listener); } };
+} };
 const motion = exports.__motion = {
   jobs: [], listeners: new Set(), preference: false, query: null,
   change(value) { for (const listener of this.listeners) listener(value); },

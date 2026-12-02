@@ -5,7 +5,7 @@ import { colors } from '../theme';
 // DSS image of the star field around M83, hosted by NASA Science (credit in README).
 const IMAGE_URI = 'https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2009/11/STScI-01EVT5CN2R8S6WGXG1QJD9XN62.tif?w=800';
 
-export default function LazyHeaderImage({ active }) {
+export default function LazyHeaderImage({ active, offline = false }) {
   const [laidOut, setLaidOut] = useState(false);
   const [started, setStarted] = useState(false);
   const [status, setStatus] = useState('idle');
@@ -13,11 +13,11 @@ export default function LazyHeaderImage({ active }) {
   const currentAttempt = useRef(0);
 
   useEffect(() => {
-    if (active && laidOut && !started) {
+    if (active && laidOut && !started && !offline) {
       setStatus('loading');
       setStarted(true);
     }
-  }, [active, laidOut, started]);
+  }, [active, laidOut, started, offline]);
 
   function finish(nextStatus) {
     // A late native event from an earlier failed request must not finish Retry.
@@ -26,6 +26,7 @@ export default function LazyHeaderImage({ active }) {
   }
 
   function retry() {
+    if (offline) return;
     currentAttempt.current += 1;
     setAttempt(currentAttempt.current);
     setStatus('loading');
@@ -42,12 +43,12 @@ export default function LazyHeaderImage({ active }) {
           accessibilityLabel="Star field surrounding the spiral galaxy M83"
           onLoad={() => finish('loaded')} onError={() => finish('error')} />
       )}
-      {status === 'loading' && (
+      {status === 'loading' && !offline && (
         <View style={styles.status}>
           <ActivityIndicator color={colors.accent} accessibilityLabel="Loading space banner" />
         </View>
       )}
-      {status === 'error' && (
+      {status === 'error' && !offline && (
         <View style={styles.status}>
           <Pressable onPress={retry} accessibilityRole="button"
             accessibilityLabel="Retry header image" style={styles.retry}>

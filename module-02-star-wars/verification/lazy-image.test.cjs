@@ -62,3 +62,11 @@ test('failed image offers Retry and ignores late callbacks from the failed attem
   await act(async () => images()[0].props.onLoad());
   assert.equal(busy(), 0); assert.equal(retry(), undefined);
 });
+
+test('an offline screen delays its image until reconnecting', async () => {
+  await act(async () => { renderer = create(React.createElement(LazyHeaderImage, { active: true, offline: true })); });
+  await layout();
+  assert.equal(images().length, 0);
+  await act(async () => renderer.update(React.createElement(LazyHeaderImage, { active: true, offline: false })));
+  assert.equal(images().length, 1);
+});

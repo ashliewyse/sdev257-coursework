@@ -8,6 +8,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import ResourceList from './components/ResourceList';
 import SearchDialog from './components/SearchDialog';
 import LazyHeaderImage from './components/LazyHeaderImage';
+import ConnectionStatus, { ConnectionProvider, useConnection } from './components/ConnectionStatus';
 import { colors } from './theme';
 
 const Tabs = createBottomTabNavigator();
@@ -27,10 +28,11 @@ const theme = {
 // The original three screens now share a list that fetches their own API data.
 function ScreenLayout({ name, resource }) {
   const isFocused = useIsFocused();
+  const { offline } = useConnection();
   return (
     <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
       <View style={styles.heading}>
-        <LazyHeaderImage active={isFocused} />
+        <LazyHeaderImage active={isFocused} offline={offline} />
         <View pointerEvents="none" style={styles.headingShade} />
         <View pointerEvents="none" style={styles.headingContent}>
           <Text style={styles.series}>STAR WARS</Text>
@@ -38,8 +40,9 @@ function ScreenLayout({ name, resource }) {
           <Text accessibilityRole="header" style={styles.title}>{name}</Text>
         </View>
       </View>
+      <ConnectionStatus />
       <SearchDialog screenName={name} />
-      <ResourceList key={resource} resource={resource} />
+      <ResourceList key={resource} resource={resource} offline={offline} />
     </SafeAreaView>
   );
 }
@@ -99,12 +102,14 @@ export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
+        <ConnectionProvider>
         <StatusBar barStyle="light-content" />
         <NavigationContainer theme={theme}>
           {/* The assignment requires a drawer on Android and bottom tabs on iOS.
               Web also uses tabs so the browser preview is easy to navigate. */}
           {Platform.OS === 'android' ? <AndroidDrawer /> : <BottomTabs />}
         </NavigationContainer>
+        </ConnectionProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
