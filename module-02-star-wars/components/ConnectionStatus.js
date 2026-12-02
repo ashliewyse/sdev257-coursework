@@ -1,7 +1,18 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import NetInfo, { useNetInfo } from '@react-native-community/netinfo';
 import { colors } from '../theme';
+
+// Web's default probe is '/', which is not the app's data endpoint in Snack.
+// SWAPI permits browser requests. Phones retain native reachability detection.
+if (Platform.OS === 'web') {
+  NetInfo.configure({
+    reachabilityUrl: 'https://www.swapi.tech/api/',
+    reachabilityMethod: 'GET',
+    reachabilityTest: async response => response.status === 200,
+    reachabilityRequestTimeout: 10000,
+  });
+}
 
 const ConnectionContext = createContext(null);
 
@@ -48,9 +59,9 @@ export default function ConnectionStatus() {
   return (
     <View style={styles.banner}>
       <View accessibilityRole="alert" accessibilityLiveRegion="polite">
-        <Text style={styles.title}>{isConnected === false ? "You're offline" : 'No internet access'}</Text>
+        <Text style={styles.title}>{isConnected === false ? "You're offline" : 'Connection unavailable'}</Text>
         <Text style={styles.message}>
-          Connect to Wi-Fi or mobile data to load more. Items already loaded stay available until you close the app.
+          Check Wi-Fi or mobile data, or try again if the data service is unavailable. Items already loaded stay available until you close the app.
         </Text>
       </View>
       <Pressable onPress={checkConnection} disabled={checking}

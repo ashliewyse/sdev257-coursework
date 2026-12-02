@@ -13,7 +13,9 @@ This updates the existing Star Wars app with scrollable lists and swipe-to-modal
 
 ConnectionProvider shares NetInfo status across Planets, Films, and Spaceships. The app checks whether a network link is present (isConnected) and whether the internet is accessible (isInternetReachable). A false value for either shows an accessible warning. Unknown status is not falsely labeled offline; ordinary API errors retain their own Retry message.
 
-A disconnected device shows **You're offline**. A connected network without reachable internet shows **No internet access**. Both explain how to reconnect and offer **Check connection**. Connection changes are monitored, and returning from device settings refreshes the status.
+A disconnected device shows **You're offline**. A connected network that fails the reachability check shows **Connection unavailable**. Both explain how to reconnect and offer **Check connection**. Connection changes are monitored, and returning from device settings refreshes the status.
+
+On Web, NetInfo probes https://www.swapi.tech/api/ with GET and expects HTTP 200. This checks the app's data service and avoids the false warning caused by probing the Snack runtime root. A failed probe can mean an unavailable data service as well as a network problem; the warning explains both. iOS and Android retain native reachability detection.
 
 Lists pause new requests and abort pending requests when offline. Already-loaded rows and their detail dialogs remain usable for the current app session. Reconnecting automatically retries interrupted or failed pages without discarding earlier pages. Finished pages are not needlessly fetched again. Unopened screens defer their header image until connectivity returns.
 
@@ -103,7 +105,7 @@ To run automated checks locally, open the verification folder, run npm ci, then 
 
 All 46 tests pass: six connection tests, five offline-list tests, ten API/pagination tests, nine search tests, seven swipe/modal tests, four animation tests, and five image tests. React Test Renderer emits a known deprecation notice. Tests use controlled network responses and native rendering adapters; they do not simulate native networking or the gesture engine.
 
-Physical-device testing has not been performed. See the included verification record for the live preview checks.
+Live Web checks passed for online loading, pagination, offline warning, retained rows/details, deferred loading on an unopened screen, and automatic recovery after reconnecting. Android preview checks passed for loading, drawer navigation, Films data, and swipe-to-open details. iPhone preview checks passed for loading, bottom-tab navigation, Films data, and item details. Physical-device testing has not been performed. See verification/RESULTS.md in GitHub or the ZIP for the detailed record.
 
 ## References
 

@@ -34,7 +34,7 @@ for (const state of [{ isConnected: false, isInternetReachable: null }, { isConn
   test(`warns and pauses requests when connectivity is ${JSON.stringify(state)}`, async () => {
     await render(state);
     assert.match(texts(), /requests paused/);
-    assert.match(texts(), /offline|No internet access/i);
+    assert.match(texts(), /offline|Connection unavailable/i);
     assert.match(texts(), /Wi-Fi|mobile data/i);
     assert.ok(checkButton());
     assert.ok(renderer.root.findAll(n => n.props.accessibilityRole === 'alert').length);
